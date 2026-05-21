@@ -15,6 +15,7 @@ import { useAppSelector } from '../../hooks/useAppSelector';
 import { ScreenName } from '../../navigation/ScreenName';
 import { MainStackParamList } from '../../navigation/ScreenType';
 import { createTask, updateTask } from '../../store/tasksSlice';
+import { syncPendingTasks } from '../../features/tasks/domain/tasksThunks';
 import { fontPixel, heightPixel } from '../../utils/responsive';
 
 type Props = NativeStackScreenProps<
@@ -33,6 +34,7 @@ const CreateEditTaskScreen = ({ navigation, route }: Props) => {
   const task = useAppSelector(state =>
     taskId ? state.tasks.items.find(item => item.id === taskId) : undefined,
   );
+  const isOffline = useAppSelector(state => state.tasks.isOffline);
   const isEditMode = Boolean(task);
 
   const {
@@ -60,9 +62,13 @@ const CreateEditTaskScreen = ({ navigation, route }: Props) => {
         dispatch(createTask({ title: values.title }));
       }
 
+      if (!isOffline) {
+        dispatch(syncPendingTasks());
+      }
+
       navigation.goBack();
     },
-    [dispatch, navigation, task],
+    [dispatch, isOffline, navigation, task],
   );
 
   return (

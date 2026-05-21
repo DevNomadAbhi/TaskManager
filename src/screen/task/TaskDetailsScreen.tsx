@@ -13,6 +13,7 @@ import { useAppSelector } from '../../hooks/useAppSelector';
 import { ScreenName } from '../../navigation/ScreenName';
 import { MainStackParamList } from '../../navigation/ScreenType';
 import { deleteTask } from '../../store/tasksSlice';
+import { syncPendingTasks } from '../../features/tasks/domain/tasksThunks';
 import { fontPixel, heightPixel, widthPixel } from '../../utils/responsive';
 
 type Props = NativeStackScreenProps<
@@ -25,6 +26,7 @@ const TaskDetailsScreen = ({ navigation, route }: Props) => {
   const task = useAppSelector(state =>
     state.tasks.items.find(item => item.id === route.params.taskId),
   );
+  const isOffline = useAppSelector(state => state.tasks.isOffline);
 
   const createdDate = useMemo(() => {
     if (!task) {
@@ -52,11 +54,14 @@ const TaskDetailsScreen = ({ navigation, route }: Props) => {
         style: 'destructive',
         onPress: () => {
           dispatch(deleteTask(task.id));
+          if (!isOffline) {
+            dispatch(syncPendingTasks());
+          }
           navigation.goBack();
         },
       },
     ]);
-  }, [dispatch, navigation, task]);
+  }, [dispatch, isOffline, navigation, task]);
 
   if (!task) {
     return (
